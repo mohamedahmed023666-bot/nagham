@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نغم | مشغل موسيقى</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1a35;--panel:#28244a;--ink:#f4efe6;--dim:#aaa4cc;--hot:#ffb347}
+*{box-sizing:border-box;margin:0}
+body{font-family:Alexandria,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr}
+main,aside{padding:24px;display:flex;flex-direction:column;gap:16px}
+main{align-items:center;justify-content:center}
+aside{background:var(--panel);height:100vh}
+canvas{width:min(100%,420px);aspect-ratio:1}
+h1{font-size:1.4rem;text-align:center;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;width:min(100%,460px)}
+button,.file,input[type=search]{font:inherit;color:var(--ink);background:none;border:1px solid #5a5490;border-radius:99px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true],#play{background:var(--hot);color:var(--bg);border-color:var(--hot)}
+#play{font-weight:700;min-width:110px}
+:focus-visible,.file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--hot);direction:ltr}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+ul{list-style:none;padding:0;overflow:auto;flex:1}
+li{display:flex;gap:6px;border-bottom:1px solid #3d3870}
+li button{border:0;border-radius:6px;text-align:start}
+li button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+li.on button:first-child{color:var(--hot);font-weight:700}
+.empty{color:var(--dim);line-height:2}
+@media(max-width:760px){body{grid-template-columns:1fr}aside{height:auto;min-height:50vh}}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="disc" width="600" height="600" aria-hidden="true"></canvas>
+  <h1 id="title">ضيف أغانيك وابدأ</h1>
+  <div class="row"><span id="now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span id="dur">0:00</span></div>
+  <div class="row"><button id="prev">السابق</button><button id="play">تشغيل</button><button id="next">التالي</button></div>
+  <div class="row"><button id="shuffle" aria-pressed="false">عشوائي</button><button id="repeat" aria-pressed="false">كرر الأغنية</button></div>
+  <div class="row"><label for="vol">الصوت</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+</main>
+<aside>
+  <label class="file">ضيف أغاني<input id="files" type="file" accept="audio/*" multiple></label>
+  <input id="search" type="search" placeholder="دوّر على أغنية" aria-label="بحث">
+  <ul id="list"></ul>
+</aside>
+<audio id="audio"></audio>
+<script>
+const $=id=>document.getElementById(id), audio=$('audio'), ctx2d=$('disc').getContext('2d');
+let tracks=[], cur=-1, analyser, actx, angle=0, fails=0;
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+
+function add(files){
+  for(const f of files) if(f.type.startsWith('audio/')||/\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name))
+    tracks.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)});
+  render();
+}
+function render(){
+  const q=$('search').value.toLowerCase(), list=$('list');
+  list.textContent='';
+  if(!tracks.length){list.innerHTML='<li class="empty">القايمة فاضية. دوس «ضيف أغاني» أو اسحب الملفات هنا.</li>';return}
+  tracks.forEach((t,i)=>{
+    if(!t.name.toLowerCase().includes(q))return;
+    const li=document.createElement('li'), a=document.createElement('button'), x=document.createElement('button');
+    li.className=i===cur?'on':'';
+    a.textContent=t.name; a.onclick=()=>load(i);
+    x.textContent='✕'; x.setAttribute('aria-label','امسح '+t.name); x.onclick=()=>remove(i);
+    li.append(a,x); list.append(li);
+  });
+}
+function load(i){
+  cur=i; audio.src=tracks[i].url; $('title').textContent=tracks[i].name;
+  if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:tracks[i].name});
+  render(); play();
+}
+function play(){
+  if(cur<0){if(tracks.length)load(0);return}
+  if(!actx){
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    analyser=actx.createAnalyser(); analyser.fftSize=256;
+    actx.createMediaElementSource(audio).connect(analyser).connect(actx.destination);
+  }
+  actx.resume(); audio.play().catch(()=>{});
+}
+function step(d){
+  if(!tracks.length)return;
+  let i=(cur+d+tracks.length)%tracks.length;
+  if($('shuffle').getAttribute('aria-pressed')==='true'&&tracks.length>1) do i=Math.floor(Math.random()*tracks.length); while(i===cur);
+  load(i);
+}
+function remove(i){
+  URL.revokeObjectURL(tracks[i].url); tracks.splice(i,1);
+  if(i===cur){audio.removeAttribute('src');audio.load();cur=-1;$('title').textContent='اختار أغنية';$('seek').value=0;$('now').textContent=$('dur').textContent='0:00'}
+  else if(i<cur)cur--;
+  render();
+}
+const toggle=()=>audio.paused?play():audio.pause();
+$('files').onchange=e=>{add(e.target.files);e.target.value=''};
+$('search').oninput=render;
+$('play').onclick=toggle; $('next').onclick=()=>step(1); $('prev').onclick=()=>step(-1);
+for(const id of ['shuffle','repeat']) $(id).onclick=e=>e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');
+audio.onplay=()=>$('play').textContent='إيقاف';
+audio.onpause=()=>$('play').textContent='تشغيل';
+audio.onplaying=()=>fails=0;
+audio.onerror=()=>{if(cur<0)return;$('title').textContent='الملف ده مش بيشتغل: '+tracks[cur].name;if(++fails<tracks.length)setTimeout(()=>step(1),1200)};
+audio.onended=()=>$('repeat').getAttribute('aria-pressed')==='true'?play():step(1);
+audio.ontimeupdate=()=>{$('now').textContent=fmt(audio.currentTime);$('dur').textContent=fmt(audio.duration);if(audio.duration)$('seek').value=audio.currentTime/audio.duration*1000};
+$('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+try{const v=localStorage.getItem('vol');if(v!==null)$('vol').value=v}catch{}
+audio.volume=$('vol').value;
+$('vol').oninput=e=>{audio.volume=e.target.value;try{localStorage.setItem('vol',e.target.value)}catch{}};
+ondragover=e=>e.preventDefault();
+ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+onkeydown=e=>{
+  if(e.target.matches('input,button'))return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.code==='ArrowRight')audio.currentTime+=5;
+  if(e.code==='ArrowLeft')audio.currentTime-=5;
+};
+if('mediaSession' in navigator){const m=navigator.mediaSession;m.setActionHandler('play',play);m.setActionHandler('pause',()=>audio.pause());m.setActionHandler('nexttrack',()=>step(1));m.setActionHandler('previoustrack',()=>step(-1))}
+
+// أسطوانة بتلف وحواليها موجات الصوت
+const data=new Uint8Array(128);
+(function draw(){
+  requestAnimationFrame(draw);
+  const c=ctx2d; analyser&&analyser.getByteFrequencyData(data);
+  if(!audio.paused&&!matchMedia('(prefers-reduced-motion:reduce)').matches)angle+=.012;
+  c.clearRect(0,0,600,600); c.save(); c.translate(300,300);
+  c.strokeStyle='#ffb347'; c.lineWidth=5; c.lineCap='round';
+  for(let i=0;i<72;i++){const a=i/72*Math.PI*2,l=4+data[i%64]/255*75;c.beginPath();c.moveTo(Math.cos(a)*210,Math.sin(a)*210);c.lineTo(Math.cos(a)*(210+l),Math.sin(a)*(210+l));c.stroke()}
+  c.rotate(angle);
+  const circle=(r,col)=>{c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=col;c.fill()};
+  circle(195,'#0f0d1f');
+  c.strokeStyle='#35305c';c.lineWidth=2;for(let r=90;r<190;r+=14){c.beginPath();c.arc(0,0,r,.3,5.6);c.stroke()}
+  circle(70,'#ffb347'); circle(8,'#1d1a35'); c.fillStyle='#1d1a35'; c.fillRect(-25,-45,50,8);
+  c.restore();
+})();
+render();
+</script>
+</body>
+</html>
