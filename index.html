@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>نغم | مشغل موسيقى</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d1a35">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1d1a35;--panel:#28244a;--ink:#f4efe6;--dim:#aaa4cc;--hot:#ffb347}
@@ -135,6 +136,7 @@ const data=new Uint8Array(128);
   c.restore();
 })();
 render();
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
