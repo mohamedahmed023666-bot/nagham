@@ -3,6 +3,8 @@ const path = require("node:path");
 const { autoUpdater } = require("electron-updater");
 
 let mainWindow;
+let updatePromptOpen = false;
+let updateDownloadStarted = false;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -24,26 +26,51 @@ function createWindow() {
   mainWindow.on("closed", () => { mainWindow = null; });
 }
 
+async function askToDownloadUpdate(info) {
+  if (updatePromptOpen || updateDownloadStarted) return;
+  updatePromptOpen = true;
+
+  try {
+    const result = await dialog.showMessageBox(mainWindow, {
+      type: "info",
+      buttons: ["تنزيل التحديث الآن", "لاحقًا"],
+      defaultId: 0,
+      cancelId: 1,
+      title: "يتوفر تحديث جديد لنغم",
+      message: "الإصدار " + info.version + " متاح الآن.",
+      detail: "هل تريد تنزيل التحديث؟ لن يتم تنزيله إلا بعد موافقتك."
+    });
+
+    if (result.response === 0) {
+      updateDownloadStarted = true;
+      await autoUpdater.downloadUpdate();
+    }
+  } catch (error) {
+    console.error("[Nagham] Update download failed:", error);
+    updateDownloadStarted = false;
+  } finally {
+    updatePromptOpen = false;
+  }
+}
+
 function setupAutoUpdates() {
   if (!app.isPackaged) return;
 
-  autoUpdater.autoDownload = true;
+  // لا يبدأ تنزيل أي إصدار جديد قبل موافقة المستخدم.
+  autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
-
-  autoUpdater.on("checking-for-update", () => {
-    console.log("[Nagham] Checking for updates...");
-  });
 
   autoUpdater.on("update-available", (info) => {
     console.log("[Nagham] Update available:", info.version);
+    askToDownloadUpdate(info);
   });
 
   autoUpdater.on("update-not-available", () => {
     console.log("[Nagham] App is up to date.");
   });
 
-  autoUpdater.on("error", (error) => {
-    console.error("[Nagham] Update error:", error);
+  autoUpdater.on("download-progress", (progress) => {
+    console.log("[Nagham] Update download:", Math.round(progress.percent) + "%");
   });
 
   autoUpdater.on("update-downloaded", async (info) => {
@@ -54,7 +81,7 @@ function setupAutoUpdates() {
       cancelId: 1,
       title: "تحديث نغم جاهز",
       message: "تم تنزيل الإصدار " + info.version,
-      detail: "أعد تشغيل نغم الآن لتثبيت التحديث. يمكنك اختيار لاحقًا وسيتم تثبيته عند إغلاق البرنامج."
+      detail: "اختر إعادة التشغيل لتثبيت التحديث الآن، أو لاحقًا وسيتم تثبيته عند إغلاق البرنامج."
     });
 
     if (result.response === 0) {
@@ -62,15 +89,18 @@ function setupAutoUpdates() {
     }
   });
 
-  autoUpdater.checkForUpdates().catch((error) => {
-    console.error("[Nagham] Could not check for updates:", error);
+  autoUpdater.on("error", (error) => {
+    console.error("[Nagham] Update error:", error);
   });
 
-  setInterval(() => {
+  const checkForUpdates = () => {
     autoUpdater.checkForUpdates().catch((error) => {
-      console.error("[Nagham] Update check failed:", error);
+      console.error("[Nagham] Could not check for updates:", error);
     });
-  }, 4 * 60 * 60 * 1000);
+  };
+
+  checkForUpdates();
+  setInterval(checkForUpdates, 4 * 60 * 60 * 1000);
 }
 
 app.whenReady().then(() => {
