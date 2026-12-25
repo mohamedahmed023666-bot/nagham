@@ -3,67 +3,78 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>نغم | مشغل موسيقى</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d1a35">
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#10090d">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#09090d;--panel:#111118;--red:#ff2448;--red2:#c9082c;--ink:#f7f5f6;--muted:#9b969f;--stroke:rgba(255,255,255,.09)}
+:root{color-scheme:dark;--bg:#0b080b;--panel:#151015;--panel2:#1b1319;--red:#ff3158;--red2:#bd1538;--ink:#fff8fa;--muted:#a99ba2;--line:rgba(255,255,255,.075);--soft:#24171e}
 *{box-sizing:border-box;margin:0}
-body{font-family:Alexandria,system-ui,sans-serif;background:radial-gradient(ellipse at 72% 35%,#35101b 0%,#160a10 35%,#09090d 75%);color:var(--ink);min-height:100vh;display:grid;grid-template-columns:minmax(320px,.82fr) minmax(520px,1.18fr);gap:0;overflow:hidden}
-main,aside{min-width:0;display:flex;flex-direction:column}
-main{position:relative;align-items:center;justify-content:center;gap:21px;padding:52px clamp(28px,5vw,76px);min-height:100vh;isolation:isolate}
-main:before{content:"";position:absolute;z-index:-1;width:min(75%,620px);aspect-ratio:1;border-radius:50%;background:#ff17441a;filter:blur(90px);top:12%;left:12%}
-main:after{content:"NAGHAM  •  MUSIC PLAYER";position:absolute;top:28px;left:34px;color:#8d7e84;font:600 11px/1.2 system-ui;letter-spacing:3px}
-aside{height:100vh;padding:34px 28px;background:linear-gradient(160deg,rgba(22,20,29,.97),rgba(12,11,17,.98));border-inline-end:1px solid var(--stroke);box-shadow:20px 0 70px #0005;gap:18px;position:relative}
-aside:before{content:"مكتبتك الموسيقية";font-size:22px;font-weight:700;letter-spacing:-.5px}
-aside:after{content:"أضف أغانيك ورتّب مزاجك في مكان واحد";color:var(--muted);font-size:12px;margin-top:-13px;margin-bottom:8px}
-#disc{width:min(54vw,390px);max-width:100%;filter:drop-shadow(0 25px 45px #000b);margin:0 0 8px}
-h1{font-size:clamp(1.35rem,2.2vw,2rem);font-weight:700;text-align:center;letter-spacing:-.8px;overflow-wrap:anywhere;text-shadow:0 4px 22px #0008}
-.row{display:flex;gap:12px;align-items:center;justify-content:center;width:min(100%,520px)}
-#now,#dur{font:600 13px system-ui;color:#c7bec3;font-variant-numeric:tabular-nums}
-button,.file,input[type=search]{font:inherit;color:var(--ink);border:1px solid var(--stroke);background:linear-gradient(145deg,#211820,#151219);border-radius:14px;padding:11px 17px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
-button:hover,.file:hover{border-color:#ff4966;transform:translateY(-2px);box-shadow:0 8px 24px #0007}
-button:active,.file:active{transform:scale(.98)}
-button[aria-pressed=true],#play{background:linear-gradient(135deg,var(--red),var(--red2));color:white;border-color:#ff536e;box-shadow:0 8px 28px #f0143c40}
-#play{min-width:138px;padding:14px 30px;border-radius:999px;font-size:17px;font-weight:700}
-input[type=range]{flex:1;accent-color:var(--red);direction:ltr;cursor:pointer}
-#seek{height:6px}
-#vol{max-width:360px}
-main .row:nth-of-type(2){gap:13px}
-main .row:nth-of-type(4){margin-top:2px;justify-content:flex-start}
-main .row:nth-of-type(4) label{color:var(--muted);font-size:13px}
-.file{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#ff3154,#c9082c);border-color:#ff536e;font-weight:700;box-shadow:0 9px 25px #e80d3528}
-.file:before{content:"＋";font-size:20px;line-height:1}
+body{font-family:Alexandria,system-ui,sans-serif;background:radial-gradient(ellipse at 70% 12%,#39101d 0%,#1a0d13 31%,#0b080b 72%);color:var(--ink);min-height:100vh}
+button,.file,input{font:inherit}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:82px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,4vw,64px);border-bottom:1px solid var(--line);background:#100b0fe8;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:13px}.brand-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#ff526e,#b70c32);font-size:27px;font-weight:800;box-shadow:0 8px 26px #e51a4538}.brand b{font-size:21px;display:block;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.top-meta{display:flex;align-items:center;gap:12px;color:#d9cbd0;font-size:11px}.live-dot{border:1px solid #ffffff16;border-radius:30px;padding:9px 14px;background:#ffffff06}.live-dot:before{content:"";display:inline-block;width:7px;height:7px;background:#ff4667;border-radius:50%;margin-left:8px;box-shadow:0 0 12px #ff3158}.version{color:#897b82}
+.workspace{width:min(1500px,100%);margin:0 auto;padding:26px clamp(16px,3vw,42px) 34px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;flex:1;min-height:0}
+.library{background:linear-gradient(155deg,#1a141aee,#110d12f2);border:1px solid var(--line);border-radius:25px;padding:25px 22px 18px;display:flex;flex-direction:column;min-height:calc(100vh - 136px);box-shadow:0 22px 65px #0005}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.section-heading small,.eyebrow{font-size:10px;color:#ff7289;letter-spacing:1px;font-weight:700}.section-heading h2{font-size:22px;margin-top:5px}.count{min-width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#ff31581a;border:1px solid #ff315833;color:#ff7890;font-size:12px;font-weight:700}
+.file{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px 16px;border-radius:15px;background:linear-gradient(115deg,#ff4266,#c4163d);border:1px solid #ff607c;color:white;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 10px 26px #e7194030;transition:.2s}.file:hover{transform:translateY(-2px);filter:brightness(1.08)}.file:before{content:"＋";font-size:21px;line-height:1}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-input[type=search]{width:100%;padding:13px 16px;border-radius:12px;background:#0c0b11;border-color:#ffffff12;outline:none}
-input[type=search]:focus{border-color:#ff4966;box-shadow:0 0 0 3px #ff24481c}
-ul{list-style:none;padding:4px 0 0;overflow:auto;flex:1;min-height:100px}
-li{display:flex;gap:8px;align-items:center;border-bottom:1px solid #ffffff0d;padding:8px 4px}
-li button{border:0;background:transparent;border-radius:10px;text-align:start}
-li button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;text-align:right}
-li button:last-child{color:#a99ba0}
-li.on{background:linear-gradient(90deg,transparent,#ff244817);border-radius:11px}
-li.on button:first-child{color:#ff617b;font-weight:700}
-.empty{display:block!important;text-align:center;color:var(--muted);line-height:2.1;padding:28px 18px!important;border:1px dashed #ffffff20;border-radius:16px;margin-top:8px;font-size:13px}
-:focus-visible,.file:focus-within{outline:3px solid #ff596b;outline-offset:3px}
-@media(max-width:900px){body{grid-template-columns:minmax(270px,.8fr) minmax(420px,1.2fr)}main{padding:48px 22px}aside{padding:28px 20px}#disc{width:min(48vw,330px)}}
-@media(max-width:700px){body{grid-template-columns:1fr;overflow:auto}main{min-height:760px;padding:65px 22px 34px}main:after{top:22px;left:22px}aside{height:auto;min-height:440px;border-inline-end:0;border-top:1px solid var(--stroke)}#disc{width:min(76vw,330px)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.search-wrap{position:relative;margin:17px 0 23px}.search-wrap:before{content:"⌕";position:absolute;right:15px;top:8px;font-size:24px;color:#a58d97;pointer-events:none}
+input[type=search]{width:100%;padding:13px 43px 13px 14px;border-radius:13px;background:#0d0a0e;border:1px solid var(--line);color:var(--ink);outline:none;font-size:11px;transition:.2s}input[type=search]:focus{border-color:#ff496b;box-shadow:0 0 0 3px #ff315817}
+.library-caption{font-size:10px;color:#897b82;font-weight:700;margin-bottom:10px;letter-spacing:.7px}
+ul{list-style:none;padding:0;overflow:auto;flex:1;min-height:110px;scrollbar-width:thin;scrollbar-color:#51303c transparent}
+li{display:flex;gap:6px;align-items:center;border-bottom:1px solid #ffffff09;padding:7px 5px;border-radius:12px;transition:.18s}li:hover{background:#ffffff08}li button{border:0;background:transparent;color:#ded3d8;padding:10px 9px;border-radius:9px;cursor:pointer;text-align:right;font-size:11px}li button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}li button:last-child{color:#a88f99}li.on{background:linear-gradient(90deg,#ff315808,#ff315822)}li.on button:first-child{color:#ff7890;font-weight:700}li.on:before{content:"";width:3px;height:24px;background:var(--red);border-radius:5px;flex:none}
+.empty{display:block!important;text-align:center;color:var(--muted);line-height:2.1;padding:25px 12px!important;border:1px dashed #ffffff20;border-radius:15px;margin-top:8px;font-size:11px}
+.side-footer{border-top:1px solid var(--line);padding-top:15px;margin-top:14px;color:#857780;font-size:10px;display:flex;justify-content:space-between}.side-footer strong{color:#c7aeb8;font-weight:500}
+.player-area{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:10px 3vw 20px;position:relative}
+.welcome{text-align:center;margin-bottom:17px}.welcome span{display:inline-block;color:#ff8398;background:#ff315812;border:1px solid #ff315824;padding:7px 13px;border-radius:30px;font-size:9px;margin-bottom:10px}.welcome h2{font-size:clamp(18px,2vw,25px);letter-spacing:-.8px}.welcome p{font-size:10px;color:var(--muted);margin-top:7px}
+.player-card{width:min(100%,690px);background:linear-gradient(145deg,#21151dce,#120d13ed);border:1px solid #ffffff12;border-radius:30px;padding:28px clamp(18px,4vw,48px) 25px;display:flex;flex-direction:column;align-items:center;box-shadow:0 30px 90px #0008;position:relative;overflow:hidden}
+.player-card:before{content:"";position:absolute;width:420px;height:260px;top:-180px;left:50%;transform:translateX(-50%);background:#f3214d24;filter:blur(75px);pointer-events:none}
+.disc-stage{width:min(330px,62vw);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:0 auto 18px}.disc-stage:before,.disc-stage:after{content:"";position:absolute;border:1px solid #ff42652b;border-radius:50%;inset:2%;box-shadow:0 0 45px #ff31580c}.disc-stage:after{inset:8%;border-color:#ffffff0b}
+#disc{width:100%;height:auto;max-width:330px;filter:drop-shadow(0 24px 30px #000b);position:relative;z-index:1}
+.disc-tag{position:absolute;bottom:2px;z-index:2;font:700 8px system-ui;letter-spacing:3px;color:#a78b96;background:#160e14;padding:7px 13px;border:1px solid #ffffff12;border-radius:30px}
+.track-meta{text-align:center;width:100%;margin-bottom:19px}.track-meta h1{font-size:clamp(17px,2vw,23px);margin-top:8px;overflow-wrap:anywhere;letter-spacing:-.6px}.track-sub{font-size:10px;color:#95858d;margin-top:7px}
+.timeline{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;color:#b9aab1;font:600 10px system-ui;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--red);direction:ltr;cursor:pointer}#seek{height:5px}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 15px}.controls button,.extra-controls button{border:1px solid #ffffff12;background:#ffffff08;color:#e9dce1;border-radius:50px;padding:11px 17px;cursor:pointer;transition:.2s;font-size:10px}.controls button:hover,.extra-controls button:hover{border-color:#ff5271;background:#ff315817;transform:translateY(-2px)}#play{min-width:132px;padding:14px 28px;background:linear-gradient(130deg,#ff4266,#c4143a);border-color:#ff5976;color:white;font-size:13px;font-weight:700;box-shadow:0 9px 28px #f019453d}
+.extra-controls{display:flex;justify-content:center;gap:10px}.extra-controls button[aria-pressed=true]{background:#ff315822;border-color:#ff496a;color:#ff8297}
+.volume-row{display:flex;align-items:center;gap:13px;width:min(100%,260px);margin-top:20px;color:#a9959e;font-size:10px}.volume-row input{max-width:190px;height:4px}
+.tip{margin-top:16px;color:#796b73;font-size:9px;text-align:center}.tip b{color:#bca5af;font-weight:500}
+:focus-visible{outline:3px solid #ff7890;outline-offset:3px}
+@media(max-width:900px){.workspace{grid-template-columns:290px minmax(0,1fr);gap:15px}.library{padding:20px 16px}.player-area{padding-inline:8px}.player-card{padding-inline:18px}.disc-stage{width:min(280px,55vw)}}
+@media(max-width:680px){body{min-height:100vh}.topbar{height:70px;padding:0 17px}.version{display:none}.workspace{display:flex;flex-direction:column;padding:14px 12px 22px}.player-area{order:1;padding:16px 0 8px}.library{order:2;min-height:430px}.welcome{margin-bottom:13px}.welcome p{font-size:9px}.player-card{padding:18px 16px 20px;border-radius:23px}.disc-stage{width:min(260px,68vw);margin-bottom:12px}.controls{gap:8px;margin:17px 0 12px}.controls button{padding:10px 12px}#play{min-width:112px;padding:13px 18px}.tip{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <canvas id="disc" width="600" height="600" aria-hidden="true"></canvas>
-  <h1 id="title">ضيف أغانيك وابدأ</h1>
-  <div class="row"><span id="now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span id="dur">0:00</span></div>
-  <div class="row"><button id="prev">السابق</button><button id="play">تشغيل</button><button id="next">التالي</button></div>
-  <div class="row"><button id="shuffle" aria-pressed="false">عشوائي</button><button id="repeat" aria-pressed="false">كرر الأغنية</button></div>
-  <div class="row"><label for="vol">الصوت</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></div>
-</main>
-<aside>
-  <label class="file">ضيف أغاني<input id="files" type="file" accept="audio/*" multiple></label>
-  <input id="search" type="search" placeholder="دوّر على أغنية" aria-label="بحث">
-  <ul id="list"></ul>
-</aside>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">♫</span><div><b>نغم</b><small>مساحتك الخاصة للموسيقى</small></div></div>
+  <div class="top-meta"><span class="live-dot">مشغل الموسيقى</span><span class="version">نسخة سطح المكتب</span></div>
+</header>
+<div class="workspace">
+  <aside class="library">
+    <div class="section-heading"><div><small>مكتبتك</small><h2>الموسيقى</h2></div><span class="count" id="trackCount">0</span></div>
+    <label class="file">إضافة أغاني للمكتبة<input id="files" type="file" accept="audio/*" multiple></label>
+    <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن أغنية..." aria-label="بحث"></div>
+    <div class="library-caption">قائمة التشغيل</div>
+    <ul id="list"></ul>
+    <div class="side-footer"><span>كل أغانيك في مكان واحد</span><strong>نغم ♫</strong></div>
+  </aside>
+  <main class="player-area">
+    <div class="welcome"><span>مرحباً بك في نغم</span><h2>صوتك، مزاجك، نغم</h2><p>اختار أغنيتك وسيب الموسيقى تكمل يومك</p></div>
+    <section class="player-card">
+      <div class="disc-stage"><canvas id="disc" width="600" height="600" aria-hidden="true"></canvas><span class="disc-tag">NOW PLAYING</span></div>
+      <div class="track-meta"><div class="eyebrow">يتم تشغيله الآن</div><h1 id="title">ضيف أغانيك وابدأ</h1><div class="track-sub">استمتع بتجربتك الموسيقية</div></div>
+      <div class="timeline"><span id="now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span id="dur">0:00</span></div>
+      <div class="controls"><button id="prev">السابق</button><button id="play">تشغيل</button><button id="next">التالي</button></div>
+      <div class="extra-controls"><button id="shuffle" aria-pressed="false">تشغيل عشوائي</button><button id="repeat" aria-pressed="false">تكرار الأغنية</button></div>
+      <div class="volume-row"><label for="vol">مستوى الصوت</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+    </section>
+    <div class="tip">تقدر تتحكم في التشغيل باستخدام <b>مسافة</b> للإيقاف والتشغيل و <b>← →</b> للتقديم والترجيع</div>
+  </main>
+</div>
+</div>
 <audio id="audio"></audio>
 <script>
 const $=id=>document.getElementById(id), audio=$('audio'), ctx2d=$('disc').getContext('2d');
@@ -77,6 +88,7 @@ function add(files){
 }
 function render(){
   const q=$('search').value.toLowerCase(), list=$('list');
+  $('trackCount').textContent=tracks.length;
   list.textContent='';
   if(!tracks.length){list.innerHTML='<li class="empty">القايمة فاضية. دوس «ضيف أغاني» أو اسحب الملفات هنا.</li>';return}
   tracks.forEach((t,i)=>{

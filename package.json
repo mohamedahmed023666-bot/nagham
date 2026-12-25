@@ -1,6 +1,6 @@
 {
   "name": "nagham-music-player",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Nagham desktop music player",
   "main": "electron/main.js",
   "author": "Nagham",
